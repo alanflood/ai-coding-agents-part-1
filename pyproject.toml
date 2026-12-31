@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiny-agent"
+version = "0.1.0"
+description = "Companion code for 'What Is a Coding Agent?': a language model, some tools and a loop."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "The Confidence Interval"}]
+# The agent itself uses only the standard library. pytest is the tool it runs,
+# pinned because its output is part of the recorded conversations.
+dependencies = ["pytest==8.4.2"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.9,<1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["project"]

@@ -47,6 +47,17 @@ def test_test_output_is_repeatable(tools):
     assert tools.run_tests() == tools.run_tests()
 
 
+def test_test_output_is_the_same_on_windows(tools):
+    """Make pytest draw its dividers as it does on Windows, then compare."""
+    expected = tools.run_tests()
+    (tools.root / "conftest.py").write_text(
+        "from _pytest._io import terminalwriter\n"
+        "from types import SimpleNamespace\n"
+        "terminalwriter.sys = SimpleNamespace(platform='win32', stdout=terminalwriter.sys.stdout)\n",
+        encoding="utf-8")
+    assert tools.run_tests() == expected
+
+
 def test_loop_runs_tools_until_the_model_answers(tools):
     model = Scripted(call("run_tests"), call("write_file", path="stats.py", content=FIXED), "Done.")
     result = run_agent("fix it", model, tools)

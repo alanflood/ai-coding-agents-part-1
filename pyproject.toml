@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Companion code for 'What Is a Coding Agent?': a language model, some tools and a loop."
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
+license = "MIT"
 authors = [{name = "The Confidence Interval"}]
 # The agent itself uses only the standard library. pytest is the tool it runs,
 # pinned because its output is part of the recorded conversations.

@@ -9,6 +9,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 
+def _full_width(divider: re.Match) -> str:
+    """Redraw a divider line 80 characters wide: pytest makes it one shorter on Windows."""
+    char, title = divider[1], divider[2]
+    fill = char * max((80 - len(title) - 2) // 2, 1)
+    line = f"{fill} {title} {fill}"
+    return line + char if len(line) < 80 else line
+
+
 class Tools:
     def __init__(self, root: Path, timeout: float = 60):
         self.root = root.resolve()
@@ -61,4 +69,5 @@ class Tools:
         except subprocess.TimeoutExpired:
             return False, f"Error: the tests were stopped after {self.timeout} seconds"
         output = re.sub(r" in \d+\.\d+s", "", done.stdout + done.stderr)
+        output = re.sub(r"(?m)^([=_])\1* (.+?) \1+$", _full_width, output)
         return done.returncode == 0, output.strip()

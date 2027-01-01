@@ -104,3 +104,24 @@ def test_replay_repeats_a_recording_and_rejects_anything_else(tmp_path):
     assert ReplayClient(path).complete("sys", messages) == "hi"
     with pytest.raises(LookupError):
         ReplayClient(path).complete("sys", [{"role": "user", "content": "something else"}])
+
+
+def test_recording_is_kept_when_the_first_call_fails(tmp_path):
+    class SignedOut:
+        def complete(self, system, messages):
+            raise RuntimeError("not signed in")
+
+    path = tmp_path / "r.jsonl"
+    path.write_text("an earlier recording", encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        RecordingClient(SignedOut(), path).complete("sys", [])
+    assert path.read_text(encoding="utf-8") == "an earlier recording"
+
+
+def test_new_recording_replaces_the_old_one(tmp_path):
+    path = tmp_path / "r.jsonl"
+    path.write_text("an earlier recording", encoding="utf-8")
+    client = RecordingClient(Scripted("one", "two"), path)
+    client.complete("sys", [])
+    client.complete("sys", [{"role": "user", "content": "next"}])
+    assert list(ReplayClient(path).replies.values()) == ["one", "two"]

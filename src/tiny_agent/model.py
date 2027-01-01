@@ -60,15 +60,17 @@ class RecordingClient:
 
     def __init__(self, inner: ModelClient, path: Path):
         self.inner, self.path = inner, path
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("", encoding="utf-8")
+        self.started = False
 
     def complete(self, system: str, messages: list[Message]) -> str:
         reply = self.inner.complete(system, messages)
         row = {"key": request_key(system, messages), "model": getattr(self.inner, "model_used", None),
                "reply": reply}
-        with self.path.open("a", encoding="utf-8", newline="\n") as f:
+        # Replace an old recording only once a reply has arrived, so a failed first call changes nothing.
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a" if self.started else "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        self.started = True
         return reply
 
 

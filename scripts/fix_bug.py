@@ -2,7 +2,7 @@
 
     python scripts/fix_bug.py                  # replay the recorded run
     python scripts/fix_bug.py --max-turns 3    # stop it early
-    python scripts/fix_bug.py --record         # ask a real model (needs the `claude` command)
+    python scripts/fix_bug.py --record --run 6 # ask a real model (needs the `claude` command)
 """
 from __future__ import annotations
 
